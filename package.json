@@ -1,0 +1,48 @@
+{
+	"name": "recent-files-all",
+	"displayName": "Recent Files (All)",
+	"description": "Filterable list of recently accessed files across all workspaces.",
+	"publisher": "cdelaney",
+	"engines": {
+		"vscode": "^1.80.0"
+	},
+	"version": "0.4.7",
+	"categories": [
+		"Other"
+	],
+	"keywords": [
+		"recent files",
+		"mru",
+		"history",
+		"workspace",
+		"quickpick"
+	],
+	"icon": "./images/icon-0004-128x.png",
+	"license": "MIT",
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./extension.js",
+	"contributes": {
+		"commands": [
+			{
+				"command": "recentFilesAll.show",
+				"title": "Recent Files (All)"
+			},
+			{
+				"command": "recentFilesAll.clearHistory",
+				"title": "Recent Files (All): Clear History"
+			}
+		],
+		"configuration": {
+			"title": "Recent Files (All)",
+			"properties": {
+				"recentFilesAll.maxItems": {
+					"type": "number",
+					"default": 500,
+					"description": "Maximum number of recent files to store."
+				}
+			}
+		}
+	}
+}
