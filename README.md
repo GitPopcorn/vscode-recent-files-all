@@ -99,7 +99,7 @@ Visual Studio Code 1.80.0 or later.
 
 ## Release Notes
 
-### 0.6.0
+### 1.0.0
 
 Initial public release.
 

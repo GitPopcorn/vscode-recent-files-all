@@ -6,7 +6,7 @@
 	"engines": {
 		"vscode": "^1.80.0"
 	},
-	"version": "0.6.2",
+	"version": "1.0.0",
 	"categories": [
 		"Other"
 	],
@@ -17,7 +17,7 @@
 		"workspace",
 		"quickpick"
 	],
-	"icon": "./images/icon-0.6.1.png",
+	"icon": "./images/icon.png",
 	"license": "MIT",
 	"activationEvents": [
 		"onStartupFinished"
