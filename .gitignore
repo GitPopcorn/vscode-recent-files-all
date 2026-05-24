@@ -1,6 +1,16 @@
-*.vsix
+# Build output
 .vscode-test/
+
+# Dependencies
 node_modules/
-*.lnk
+
+# Package manager files
+package-lock.json
+
+# Tool-specific files
+*.vsix
+
+# OS-generated files
 .DS_Store
 Thumbs.db
+*.lnk

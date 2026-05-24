@@ -6,7 +6,7 @@
 	"engines": {
 		"vscode": "^1.80.0"
 	},
-	"version": "0.4.7",
+	"version": "0.6.2",
 	"categories": [
 		"Other"
 	],
@@ -17,12 +17,16 @@
 		"workspace",
 		"quickpick"
 	],
-	"icon": "./images/icon-0004-128x.png",
+	"icon": "./images/icon-0.6.1.png",
 	"license": "MIT",
 	"activationEvents": [
 		"onStartupFinished"
 	],
 	"main": "./extension.js",
+	"repository": {
+    "type": "git",
+    "url": "https://github.com/cdelaney/vscode-recent-files-all"
+	},
 	"contributes": {
 		"commands": [
 			{
@@ -41,6 +45,22 @@
 					"type": "number",
 					"default": 500,
 					"description": "Maximum number of recent files to store."
+				},
+				"recentFilesAll.icon": {
+					"type": "string",
+					"default": "material",
+					"enum": [ "material", "codicon", "none" ],
+					"enumDescriptions": [
+						"Material Icon Theme file icons (one per file type)",
+						"Generic file icon (same icon for all files)",
+						"No icon"
+					],
+					"description": "Icon style shown next to each file in the list."
+				},
+				"recentFilesAll.showTimestamp": {
+					"type": "boolean",
+					"default": true,
+					"description": "Show the date and time each file was last accessed."
 				}
 			}
 		}
