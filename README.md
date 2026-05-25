@@ -6,7 +6,7 @@ Unlike VS Code's built-in recent file history, Recent Files (All) maintains a si
 
 Files are always displayed in reverse chronological order, even while filtering.
 
-![Recent Files (All) extension, showing a list of recently accessed files, complete with matching icons and last-accessed timestamps](./images/screenshot-quickpick-icons-material-timestamp.png)
+![Recent Files (All) extension, showing a list of recently accessed files, complete with matching icons and last-accessed timestamps](https://raw.githubusercontent.com/cdelaney/vscode-recent-files-all/main/images/screenshot-quickpick.png)
 
 ## Features
 
