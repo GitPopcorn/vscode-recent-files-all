@@ -6,7 +6,7 @@
 	"engines": {
 		"vscode": "^1.80.0"
 	},
-	"version": "1.0.0",
+	"version": "1.99.99-SNAPSHOT",
 	"categories": [
 		"Other"
 	],
@@ -17,17 +17,36 @@
 		"workspace",
 		"quickpick"
 	],
-	"icon": "./images/icon.png",
+	"icon": "images/icon.png",
 	"license": "MIT",
 	"activationEvents": [
-		"onStartupFinished"
+		"onStartupFinished",
+		"onView:recentFilesAll.sidebar"
 	],
 	"main": "./extension.js",
 	"repository": {
-    "type": "git",
-    "url": "https://github.com/cdelaney/vscode-recent-files-all"
+		"type": "git",
+		"url": "https://github.com/cdelaney/vscode-recent-files-all"
 	},
 	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "recentFilesAll",
+					"title": "Recent Files (All)",
+					"icon": "images/activity-bar.svg"
+				}
+			]
+		},
+		"views": {
+			"recentFilesAll": [
+				{
+					"type": "webview",
+					"id": "recentFilesAll.sidebar",
+					"name": "Recent Files (All)"
+				}
+			]
+		},
 		"commands": [
 			{
 				"command": "recentFilesAll.show",
@@ -35,9 +54,99 @@
 			},
 			{
 				"command": "recentFilesAll.clearHistory",
-				"title": "Recent Files (All): Clear History"
+				"title": "Recent Files (All): Clear History",
+				"icon": "$(clear-all)"
+			},
+			{
+				"command": "recentFilesAll.clearFavorites",
+				"title": "Recent Files (All): Clear Favorites",
+				"icon": "$(trash)"
+			},
+			{
+				"command": "recentFilesAll.sortAscending",
+				"title": "Sort by oldest first",
+				"icon": "$(arrow-up)"
+			},
+			{
+				"command": "recentFilesAll.sortDescending",
+				"title": "Sort by newest first",
+				"icon": "$(arrow-down)"
+			},
+			{
+				"command": "recentFilesAll.searchInSidebar",
+				"title": "Search",
+				"icon": "$(search)"
+			},
+			{
+				"command": "recentFilesAll.refresh",
+				"title": "Refresh",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "recentFilesAll.toggleMatchCase",
+				"title": "Match Case",
+				"icon": "$(case-sensitive)"
+			},
+			{
+				"command": "recentFilesAll.toggleMatchWholeWord",
+				"title": "Match Whole Word",
+				"icon": "$(whole-word)"
+			},
+			{
+				"command": "recentFilesAll.toggleUseRegexp",
+				"title": "Use Regular Expression",
+				"icon": "$(regex)"
 			}
 		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "recentFilesAll.sortAscending",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@1"
+				},
+				{
+					"command": "recentFilesAll.sortDescending",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@2"
+				},
+				{
+					"command": "recentFilesAll.clearHistory",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@3"
+				},
+				{
+					"command": "recentFilesAll.clearFavorites",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@4"
+				},
+				{
+					"command": "recentFilesAll.searchInSidebar",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@5"
+				},
+				{
+					"command": "recentFilesAll.refresh",
+					"when": "view == recentFilesAll.sidebar",
+					"group": "navigation@6"
+				},
+				{
+					"command": "recentFilesAll.toggleMatchCase",
+					"when": "view == recentFilesAll.sidebar && recentFilesAll:searchMode",
+					"group": "navigation@7"
+				},
+				{
+					"command": "recentFilesAll.toggleMatchWholeWord",
+					"when": "view == recentFilesAll.sidebar && recentFilesAll:searchMode",
+					"group": "navigation@8"
+				},
+				{
+					"command": "recentFilesAll.toggleUseRegexp",
+					"when": "view == recentFilesAll.sidebar && recentFilesAll:searchMode",
+					"group": "navigation@9"
+				}
+			]
+		},
 		"configuration": {
 			"title": "Recent Files (All)",
 			"properties": {
@@ -61,6 +170,11 @@
 					"type": "boolean",
 					"default": true,
 					"description": "Show the date and time each file was last accessed."
+				},
+				"recentFilesAll.maxSearchHistory": {
+					"type": "number",
+					"default": 50,
+					"description": "Maximum number of search history items to store."
 				}
 			}
 		}
