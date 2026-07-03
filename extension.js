@@ -1,181 +1,17 @@
-const vscode				= require( 'vscode' );
-const fs						= require( 'fs' );
-const path					= require( 'path' );
-const STORAGE_KEY			= 'recentFilesAll.history';
-const maxItemsDefault	= 500;
+var vscode				= require( 'vscode' );
+var fs					= require( 'fs' );
+var path				= require( 'path' );
+var iconUtil			= require( './iconUtil' );
+var sidebarProvider		= require( './sidebarProvider' );
+var STORAGE_KEY			= sidebarProvider.STORAGE_KEY;
+var maxItemsDefault		= 500;
+var _provider; // Module-level reference for sidebar refresh
 
-/**
- * Maps file extensions and full filenames to Material Icon Theme SVG names.
- * SVGs live at: icons/<name>.svg (bundled with the extension)
- */
-const EXTENSION_ICON_MAP = {
+function normalizePath( filePath ) {
 
-	// Full filename matches (checked first)
-	'dockerfile':				'docker',
-	'docker-compose.yml':		'docker',
-	'docker-compose.yaml':		'docker',
-	'.gitignore':				'git',
-	'.gitattributes':			'git',
-	'.env':						'tune',
-	'.env.local':				'tune',
-	'.env.production':			'tune',
-	'package.json':				'nodejs',
-	'package-lock.json':		'nodejs',
-	'yarn.lock':				'yarn',
-	'cargo.toml':				'rust',
-	'cargo.lock':				'rust',
-	'gemfile':					'ruby',
-	'gemfile.lock':				'ruby',
-	'makefile':					'makefile',
-	'cmakelists.txt':			'cmake',
-	'readme.md':				'readme',
-	'license':					'license',
-	'licence':					'license',
-
-	// Extensions
-	'js':						'javascript',
-	'mjs':						'javascript',
-	'cjs':						'javascript',
-	'jsx':						'react',
-	'ts':						'typescript',
-	'tsx':						'react_ts',
-	'vue':						'vue',
-	'svelte':					'svelte',
-	'html':						'html',
-	'htm':						'html',
-	'css':						'css',
-	'scss':						'scss',
-	'sass':						'sass',
-	'less':						'less',
-	'json':						'json',
-	'jsonc':					'json',
-	'json5':					'json',
-	'yaml':						'yaml',
-	'yml':						'yaml',
-	'toml':						'toml',
-	'xml':						'xml',
-	'svg':						'svg',
-	'md':						'markdown',
-	'mdx':						'mdx',
-	'txt':						'document',
-	'pdf':						'pdf',
-	'py':						'python',
-	'pyw':						'python',
-	'ipynb':					'jupyter',
-	'php':						'php',
-	'rb':						'ruby',
-	'erb':						'html',
-	'java':						'java',
-	'kt':						'kotlin',
-	'kts':						'kotlin',
-	'scala':					'scala',
-	'groovy':					'groovy',
-	'gradle':					'gradle',
-	'c':						'c',
-	'h':						'c',
-	'cpp':						'cpp',
-	'cc':						'cpp',
-	'cxx':						'cpp',
-	'hpp':						'cpp',
-	'cs':						'csharp',
-	'go':						'go',
-	'rs':						'rust',
-	'swift':					'swift',
-	'sh':						'shell',
-	'bash':						'shell',
-	'zsh':						'shell',
-	'fish':						'shell',
-	'ps1':						'powershell',
-	'bat':						'shell',
-	'cmd':						'shell',
-	'sql':						'db',
-	'sqlite':					'db',
-	'graphql':					'graphql',
-	'gql':						'graphql',
-	'tf':						'terraform',
-	'hcl':						'terraform',
-	'lua':						'lua',
-	'r':						'r',
-	'dart':						'dart',
-	'elm':						'elm',
-	'ex':						'elixir',
-	'exs':						'elixir',
-	'erl':						'erlang',
-	'hrl':						'erlang',
-	'hs':						'haskell',
-	'clj':						'clojure',
-	'cljs':						'clojure',
-	'ml':						'ocaml',
-	'mli':						'ocaml',
-	'astro':					'astro',
-	'png':						'image',
-	'jpg':						'image',
-	'jpeg':						'image',
-	'gif':						'image',
-	'webp':						'image',
-	'ico':						'image',
-	'bmp':						'image',
-	'tif':						'image',
-	'tiff':						'image',
-	'mp4':						'video',
-	'mov':						'video',
-	'avi':						'video',
-	'webm':						'video',
-	'mp3':						'audio',
-	'wav':						'audio',
-	'ogg':						'audio',
-	'flac':						'audio',
-	'zip':						'zip',
-	'tar':						'zip',
-	'gz':						'zip',
-	'rar':						'zip',
-	'7z':						'zip',
-
-};
-
-/**
- * Resolves the { light, dark } Uri pair for a given file path.
- * Icons are sourced from the bundled icons/ folder.
- * Falls back to icons/file.svg for unrecognised file types.
- */
-function getMaterialIconUri( extensionPath, filePath ) {
-
-	var iconsDir, baseName, ext, iconName, darkPath, lightPath;
-
-	iconsDir	= path.join( extensionPath, 'icons' );
-	baseName	= path.basename( filePath ).toLowerCase();
-	ext			= path.extname( filePath ).replace( /^\./, '' ).toLowerCase();
-	iconName	= EXTENSION_ICON_MAP[ baseName ] || EXTENSION_ICON_MAP[ ext ] || 'file';
-	darkPath	= path.join( iconsDir, iconName + '.svg' );
-	lightPath	= path.join( iconsDir, iconName + '_light.svg' );
-
-	if ( ! fs.existsSync( darkPath ) ) {
-		darkPath	= path.join( iconsDir, 'file.svg' );
-		lightPath	= path.join( iconsDir, 'file.svg' );
-	}
-
-	return {
-		dark:	vscode.Uri.file( darkPath ),
-		light:	vscode.Uri.file( fs.existsSync( lightPath ) ? lightPath : darkPath )
-	};
-
-}
-
-/**
- * Returns the iconPath value for a quick pick item based on the user's
- * icon setting: a Material SVG pair, a codicon, or undefined (no icon).
- */
-function getIconPath( extensionPath, filePath, iconSetting ) {
-
-	if ( iconSetting === 'material' ) {
-		return getMaterialIconUri( extensionPath, filePath );
-	}
-
-	if ( iconSetting === 'codicon' ) {
-		return new vscode.ThemeIcon( 'file' );
-	}
-
-	return undefined;
+	return filePath.replace( /^([a-zA-Z0-9]+:)/, function( match ) {
+		return match.toUpperCase();
+	} );
 
 }
 
@@ -203,15 +39,128 @@ function activate( context ) {
 		} )
 	);
 
+	/**
+	 * Sidebar TreeView provider
+	 */
+	_provider = new sidebarProvider.SidebarProvider( context );
+
+	vscode.window.registerTreeDataProvider( 'recentFilesAll.sidebar', _provider );
+
 	context.subscriptions.push(
 		vscode.commands.registerCommand( 'recentFilesAll.clearHistory', function() {
 
-			context.globalState.update( STORAGE_KEY, [] );
+			var history;
+
+			history = context.globalState.get( STORAGE_KEY, [] );
+			history = history.filter( function( item ) {
+				return item.favorite === true;
+			} );
+
+			context.globalState.update( STORAGE_KEY, history );
+
+			if ( _provider ) {
+				_provider.refresh();
+			}
 
 			vscode.window.showInformationMessage(
-				'Recent Files (All): All recent files cleared'
+				'Recent Files (All): Recent files cleared'
 			);
 
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.clearFavorites', function() {
+
+			var history;
+
+			history = context.globalState.get( STORAGE_KEY, [] );
+			history = history.filter( function( item ) {
+				return ! item.favorite;
+			} );
+
+			context.globalState.update( STORAGE_KEY, history );
+
+			if ( _provider ) {
+				_provider.refresh();
+			}
+
+			vscode.window.showInformationMessage(
+				'Recent Files (All): Favorites cleared'
+			);
+
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.toggleFavorite', function( item ) {
+			_provider.toggleFavorite( item );
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.deleteRecord', function( item ) {
+			_provider.deleteRecord( item );
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.sortAscending', function() {
+			_provider.setSortDirection( 'asc' );
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.sortDescending', function() {
+			_provider.setSortDirection( 'desc' );
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.searchInSidebar', function() {
+			if ( _provider ) {
+				_provider.toggleSearch();
+			}
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.refresh', function() {
+			if ( _provider ) {
+				_provider.refresh();
+			}
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.editSearchQuery', function() {
+			if ( _provider ) {
+				_provider.editSearchQuery();
+			}
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.toggleMatchCase', function() {
+			if ( _provider ) {
+				_provider.toggleMatchCase();
+			}
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.toggleMatchWholeWord', function() {
+			if ( _provider ) {
+				_provider.toggleMatchWholeWord();
+			}
+		} )
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand( 'recentFilesAll.toggleUseRegexp', function() {
+			if ( _provider ) {
+				_provider.toggleUseRegexp();
+			}
 		} )
 	);
 
@@ -264,6 +213,8 @@ function addPathToHistory( context, filePath ) {
 		return;
 	}
 
+	realPath	= normalizePath( realPath );
+
 	history		= context.globalState.get( STORAGE_KEY, [] );
 	history		= pruneMissingFilesFromHistory( context, history );
 	maxItems		= vscode.workspace.getConfiguration( 'recentFilesAll' ).get( 'maxItems' );
@@ -271,22 +222,38 @@ function addPathToHistory( context, filePath ) {
 	if ( isNaN( maxItems ) || maxItems < 1 ) { maxItems = maxItemsDefault; }
 
 	/**
-	 * Remove existing entry (case-insensitive on Windows)
+	 * Preserve favorite flag when re-adding
 	 */
+	var existingFav = false;
+
 	history = history.filter( function( item ) {
-		return item.path.toLowerCase() !== realPath.toLowerCase();
+
+		if ( item.path.toLowerCase() === realPath.toLowerCase() ) {
+			if ( item.favorite ) {
+				existingFav = true;
+			}
+			return false;
+		}
+
+		return true;
+
 	} );
 
 	history.unshift( {
 		path:			realPath,
 		label:			path.basename( realPath ),
 		description:	realPath,
-		timestamp:		Date.now()
+		timestamp:		Date.now(),
+		favorite:		existingFav
 	} );
 
 	history = history.slice( 0, maxItems );
 
 	context.globalState.update( STORAGE_KEY, history );
+
+	if ( _provider ) {
+		_provider.refresh();
+	}
 
 }
 
@@ -298,6 +265,10 @@ function pruneMissingFilesFromHistory( context, history ) {
 	var prunedHistory;
 
 	prunedHistory = history.filter( function( item ) {
+
+		if ( item.favorite ) {
+			return true;
+		}
 
 		try {
 			return fs.statSync( item.path ).isFile();
@@ -415,7 +386,7 @@ function getRecentFileQuickPickItems( context, history, filterValue, iconSetting
 				path:			item.path
 			};
 
-			var iconPath = getIconPath( context.extensionPath, item.path, iconSetting );
+			var iconPath = iconUtil.getIconPath( context.extensionPath, item.path, iconSetting );
 
 			if ( iconPath !== undefined ) {
 				entry.iconPath = iconPath;
