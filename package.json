@@ -6,7 +6,7 @@
 	"engines": {
 		"vscode": "^1.80.0"
 	},
-	"version": "1.99.99-SNAPSHOT",
+	"version": "3.80.1",
 	"categories": [
 		"Other"
 	],
@@ -53,13 +53,13 @@
 				"title": "Recent Files (All)"
 			},
 			{
-				"command": "recentFilesAll.clearHistory",
-				"title": "Recent Files (All): Clear History",
+				"command": "recentFilesAll.clearAllMissing",
+				"title": "Recent Files (All): Clear All Missing Files",
 				"icon": "$(clear-all)"
 			},
 			{
-				"command": "recentFilesAll.clearFavorites",
-				"title": "Recent Files (All): Clear Favorites",
+				"command": "recentFilesAll.clearAllRecords",
+				"title": "Recent Files (All): Clear All Records",
 				"icon": "$(trash)"
 			},
 			{
@@ -111,12 +111,12 @@
 					"group": "navigation@2"
 				},
 				{
-					"command": "recentFilesAll.clearHistory",
+					"command": "recentFilesAll.clearAllMissing",
 					"when": "view == recentFilesAll.sidebar",
 					"group": "navigation@3"
 				},
 				{
-					"command": "recentFilesAll.clearFavorites",
+					"command": "recentFilesAll.clearAllRecords",
 					"when": "view == recentFilesAll.sidebar",
 					"group": "navigation@4"
 				},

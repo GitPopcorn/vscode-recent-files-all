@@ -26,13 +26,13 @@ Records recently accessed files across all workspaces. Invoke via Command Palett
 | Command | Title | Usage |
 |---------|-------|-------|
 | `recentFilesAll.show` | Recent Files (All) | Open searchable recent file list |
-| `recentFilesAll.clearHistory` | Recent Files (All): Clear History | Clear history |
+| `recentFilesAll.clearAllMissing` | Recent Files (All): Clear All Missing Files | Remove records whose files no longer exist (History/Favorites/Both) |
+| `recentFilesAll.clearAllRecords` | Recent Files (All): Clear All Records | Clear History / Favorites / All (with confirm dialog) |
 | `recentFilesAll.toggleFavorite` | Toggle Favorite | Toggle file favorite status |
 | `recentFilesAll.deleteRecord` | Delete Record | Delete single history record |
 | `recentFilesAll.sortAscending` | Sort by oldest first | Sort by oldest first |
 | `recentFilesAll.sortDescending` | Sort by newest first | Sort by newest first |
 | `recentFilesAll.searchInSidebar` | Search | Toggle sidebar search mode |
-| `recentFilesAll.clearFavorites` | Clear Favorites | Clear all favorites |
 | `recentFilesAll.refresh` | Refresh | Refresh sidebar |
 | `recentFilesAll.toggleMatchCase` | Match Case | Toggle search case sensitivity |
 | `recentFilesAll.toggleMatchWholeWord` | Match Whole Word | Toggle search whole-word matching |
@@ -44,7 +44,7 @@ Records recently accessed files across all workspaces. Invoke via Command Palett
 |---------|----------|-------------|
 | `recentFilesAll.sidebar` | Activity Bar -> Sidebar | Tree list grouped by Favorites/History, supports drag to Explorer panel |
 
-Sidebar top buttons: Sort Ascending up-arrow / Sort Descending down-arrow / Clear Recent Files x / Clear Favorites trash / Search magnifier / Refresh cycle
+Sidebar top buttons: Sort Ascending up-arrow / Sort Descending down-arrow / Clear All Missing Files clear-all / Clear All Records trash / Search magnifier / Refresh cycle
 
 Search mode extra buttons: Match Case Aa / Match Whole Word ab / Use Regex .*
 

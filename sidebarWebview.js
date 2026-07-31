@@ -71,7 +71,7 @@ SidebarWebviewProvider.prototype._getHtml = function() {
 	return /*html*/ '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
 		'<meta name="viewport" content="width=device-width,initial-scale=1.0">' +
 		'<meta http-equiv="Content-Security-Policy" ' +
-		'content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; font-src vscode-webview-resource:; img-src https: data: vscode-webview-resource:">' +
+		'content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; worker-src blob: vscode-webview-resource: vscode-resource:; font-src vscode-resource: vscode-webview-resource:; img-src https: data: vscode-resource: vscode-webview-resource:">' +
 		'<style>' +
 		'* { margin:0; padding:0; box-sizing:border-box; }' +
 		'body { font-family:var(--vscode-font-family); font-size:var(--vscode-font-size); ' +
@@ -699,34 +699,6 @@ SidebarWebviewProvider.prototype.toggleUseRegexp = function() {
 
 SidebarWebviewProvider.prototype.refresh = function() {
 
-	this._sendData();
-
-};
-
-SidebarWebviewProvider.prototype.clearHistory = function() {
-
-	var history;
-
-	history = this._context.globalState.get( STORAGE_KEY, [] );
-	history = history.filter( function( item ) {
-		return item.favorite === true;
-	} );
-
-	this._context.globalState.update( STORAGE_KEY, history );
-	this._sendData();
-
-};
-
-SidebarWebviewProvider.prototype.clearFavorites = function() {
-
-	var history;
-
-	history = this._context.globalState.get( STORAGE_KEY, [] );
-	history = history.filter( function( item ) {
-		return ! item.favorite;
-	} );
-
-	this._context.globalState.update( STORAGE_KEY, history );
 	this._sendData();
 
 };

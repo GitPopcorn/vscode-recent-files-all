@@ -53,30 +53,14 @@ function activate( context ) {
 	);
 
 	context.subscriptions.push(
-		vscode.commands.registerCommand( 'recentFilesAll.clearHistory', function() {
-
-			if ( _provider ) {
-				_provider.clearHistory();
-			}
-
-			vscode.window.showInformationMessage(
-				'Recent Files (All): Recent files cleared'
-			);
-
+		vscode.commands.registerCommand( 'recentFilesAll.clearAllMissing', function() {
+			showClearMissingFiles( context );
 		} )
 	);
 
 	context.subscriptions.push(
-		vscode.commands.registerCommand( 'recentFilesAll.clearFavorites', function() {
-
-			if ( _provider ) {
-				_provider.clearFavorites();
-			}
-
-			vscode.window.showInformationMessage(
-				'Recent Files (All): Favorites cleared'
-			);
-
+		vscode.commands.registerCommand( 'recentFilesAll.clearAllRecords', function() {
+			showClearAllRecords( context );
 		} )
 	);
 
@@ -251,6 +235,194 @@ function pruneMissingFilesFromHistory( context, history ) {
 	}
 
 	return prunedHistory;
+
+}
+
+async function showClearMissingFiles( context ) {
+
+	var choice;
+
+	choice = await vscode.window.showQuickPick(
+		[
+			{
+				label:			'Clear Missing Files in History',
+				description:	'Remove history records whose files no longer exist',
+				mode:			'history'
+			},
+			{
+				label:			'Clear Missing Files in Favorites',
+				description:	'Remove favorite records whose files no longer exist',
+				mode:			'favorites'
+			},
+			{
+				label:			'Clear Missing Files in Both',
+				description:	'Remove history and favorite records whose files no longer exist',
+				mode:			'both'
+			},
+			{
+				label:			'Cancel',
+				description:	'Do nothing',
+				mode:			'cancel'
+			}
+		],
+		{
+			placeHolder: 'Recent Files (All): Clear All Missing Files'
+		}
+	);
+
+	if ( ! choice || choice.mode === 'cancel' ) {
+		return;
+	}
+
+	clearMissingFiles( context, choice.mode );
+
+}
+
+function recordsMatchMode( item, mode ) {
+
+	var isFavorite = item.favorite === true;
+
+	if ( mode === 'both' ) {
+		return true;
+	}
+
+	return mode === 'favorites' ? isFavorite : ! isFavorite;
+
+}
+
+async function clearMissingFiles( context, mode ) {
+
+	var history, remaining, missing, choice;
+
+	history		= context.globalState.get( STORAGE_KEY, [] );
+	remaining	= [];
+	missing		= [];
+
+	history.forEach( function( item ) {
+
+		if ( ! recordsMatchMode( item, mode ) ) {
+			remaining.push( item );
+			return;
+		}
+
+		try {
+			if ( fs.statSync( item.path ).isFile() ) {
+				remaining.push( item );
+			} else {
+				missing.push( item );
+			}
+		} catch ( error ) {
+			missing.push( item );
+		}
+
+	} );
+
+	if ( ! missing.length ) {
+		vscode.window.showInformationMessage( 'Recent Files (All): No missing files found' );
+		return;
+	}
+
+	choice = await vscode.window.showWarningMessage(
+		'About to delete ' + missing.length + ' records',
+		'Delete'
+	);
+
+	if ( choice !== 'Delete' ) {
+		return;
+	}
+
+	context.globalState.update( STORAGE_KEY, remaining );
+
+	if ( _provider ) {
+		_provider.refresh();
+	}
+
+	vscode.window.showInformationMessage(
+		'Recent Files (All): ' + missing.length + ' records deleted'
+	);
+
+}
+
+async function showClearAllRecords( context ) {
+
+	var choice;
+
+	choice = await vscode.window.showQuickPick(
+		[
+			{
+				label:			'Clear History',
+				description:	'Clear recent files history (keep favorites)',
+				mode:			'history'
+			},
+			{
+				label:			'Clear Favorites',
+				description:	'Clear favorite records (keep history)',
+				mode:			'favorites'
+			},
+			{
+				label:			'Clear All Records',
+				description:	'Clear history and favorites',
+				mode:			'both'
+			},
+			{
+				label:			'Cancel',
+				description:	'Do nothing',
+				mode:			'cancel'
+			}
+		],
+		{
+			placeHolder: 'Recent Files (All): Clear All Records'
+		}
+	);
+
+	if ( ! choice || choice.mode === 'cancel' ) {
+		return;
+	}
+
+	clearRecords( context, choice.mode );
+
+}
+
+async function clearRecords( context, mode ) {
+
+	var history, remaining, count, choice;
+
+	history		= context.globalState.get( STORAGE_KEY, [] );
+	remaining	= [];
+
+	history.forEach( function( item ) {
+
+		if ( ! recordsMatchMode( item, mode ) ) {
+			remaining.push( item );
+		}
+
+	} );
+
+	count = history.length - remaining.length;
+
+	if ( ! count ) {
+		vscode.window.showInformationMessage( 'Recent Files (All): No records to delete' );
+		return;
+	}
+
+	choice = await vscode.window.showWarningMessage(
+		'About to delete ' + count + ' records',
+		'Delete'
+	);
+
+	if ( choice !== 'Delete' ) {
+		return;
+	}
+
+	context.globalState.update( STORAGE_KEY, remaining );
+
+	if ( _provider ) {
+		_provider.refresh();
+	}
+
+	vscode.window.showInformationMessage(
+		'Recent Files (All): ' + count + ' records deleted'
+	);
 
 }
 
